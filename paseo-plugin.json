@@ -1,0 +1,6 @@
+{
+	"id": "paseo-context-titles",
+	"name": "Context Titles",
+	"description": "Automatically name Agent tabs and summarize their shared goal in the Workspace title.",
+	"requirements": { "paseo": ">=0.19.3" }
+}
