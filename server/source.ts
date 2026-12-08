@@ -1,4 +1,4 @@
-import type { PaseoAgent, PaseoApi, PaseoWorkspace } from "@getpaseo/client";
+import type { PaseoAgent, PaseoApi, PaseoWorkspace } from "./paseo";
 import { isMeaningful } from "./policy";
 
 type Page = Awaited<

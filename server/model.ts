@@ -1,6 +1,6 @@
-import type { PaseoApi } from "@getpaseo/client";
 import { execCommand } from "@getpaseo/plugin/server";
 import type { Profile, Provider, Scope } from "../shared/settings";
+import type { PaseoApi } from "./paseo";
 import { parseDecision } from "./policy";
 import { paseoExecutable, paseoHome } from "./state";
 

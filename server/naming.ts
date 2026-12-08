@@ -1,5 +1,5 @@
-import type { PaseoApi } from "@getpaseo/client";
 import type { Scope, Settings } from "../shared/settings";
+import type { PaseoApi } from "./paseo";
 import { generateDecision, renameTab } from "./model";
 import {
 	evaluationTime,
