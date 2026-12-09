@@ -1,7 +1,7 @@
 import { defineRpc } from "@getpaseo/plugin";
 import { z } from "zod";
 
-export const manualTarget = z.discriminatedUnion("scope", [
+const manualTarget = z.discriminatedUnion("scope", [
 	z.object({
 		scope: z.literal("tab"),
 		workspaceId: z.string().min(1),

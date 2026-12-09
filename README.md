@@ -23,7 +23,7 @@ Open **✨ 命名** in the workspace header. On compact screens, look for **命�
 - **命名当前 Tab** generates a title from the focused Agent tab's conversation.
 - **命名当前 Workspace** generates a title from the Agent tabs in the current workspace.
 
-The selected title is applied when generation completes. The two actions use the same provider, model, and template settings as automatic naming. They work with automatic naming off and can update a protected title once. An existing lock still applies to future automatic updates.
+The workspace header shows progress, and the new title is applied in place when generation completes. The two actions use the same provider, model, and template settings as automatic naming. They work with automatic naming off and can update a protected title once. An existing lock still applies to future automatic updates.
 
 ## When titles change
 

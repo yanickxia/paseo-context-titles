@@ -1,34 +1,25 @@
-import type {
-	PluginClientContext,
-	PluginCommandCapabilities,
-} from "@getpaseo/plugin/client";
-import { ManualNamingScreen } from "./client/manual";
+import type { PluginClientContext } from "@getpaseo/plugin/client";
+import { runManualNaming } from "./client/manual";
 import { registerNamingMenu } from "./client/naming-menu";
 import { SettingsScreen } from "./client/settings";
-import { type ManualTarget, startManualNaming } from "./shared/manual";
-
-const screenId = "manual-naming";
-
-async function start(
-	target: ManualTarget,
-	{ rpc, openScreen }: PluginCommandCapabilities,
-) {
-	const { jobId } = await rpc(startManualNaming, target);
-	openScreen({ screenId, params: { ...target, jobId } });
-}
+import type { ManualTarget } from "./shared/manual";
 
 export default function contribute(client: PluginClientContext) {
+	const lifetime = new AbortController();
+	async function start(target: ManualTarget) {
+		const finish = menu.showProgress(target.workspaceId);
+		try {
+			await runManualNaming(target, client.rpc, lifetime.signal);
+		} finally {
+			finish();
+		}
+	}
+	const menu = registerNamingMenu(client, start);
 	const settings = client.addSettingsScreen({
 		id: "naming",
 		title: "命名设置",
 		icon: "Sparkles",
 		Component: SettingsScreen,
-	});
-	const screen = client.addScreen({
-		id: screenId,
-		title: (params) =>
-			params.scope === "tab" ? "手动命名当前 Tab" : "手动命名当前 Workspace",
-		Component: ManualNamingScreen,
 	});
 	const tab = client.addCommandCenterItem({
 		id: "name-tab",
@@ -37,14 +28,11 @@ export default function contribute(client: PluginClientContext) {
 		keywords: ["rename tab", "retitle", "重命名", "会话标题"],
 		context: "agent",
 		onSelect: (context) =>
-			start(
-				{
-					scope: "tab",
-					workspaceId: context.workspace.id,
-					agentId: context.agent.id,
-				},
-				context,
-			),
+			start({
+				scope: "tab",
+				workspaceId: context.workspace.id,
+				agentId: context.agent.id,
+			}),
 	});
 	const workspace = client.addCommandCenterItem({
 		id: "name-workspace",
@@ -53,22 +41,13 @@ export default function contribute(client: PluginClientContext) {
 		keywords: ["rename workspace", "retitle", "重命名", "工作区标题"],
 		context: "workspace",
 		onSelect: (context) =>
-			start(
-				{
-					scope: "workspace",
-					workspaceId: context.workspace.id,
-				},
-				context,
-			),
+			start({ scope: "workspace", workspaceId: context.workspace.id }),
 	});
-	const removeNamingMenu = registerNamingMenu(client, (target) =>
-		start(target, client),
-	);
 	return () => {
-		removeNamingMenu();
+		lifetime.abort();
+		menu.remove();
 		workspace();
 		tab();
-		screen();
 		settings();
 	};
 }

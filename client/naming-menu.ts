@@ -18,6 +18,7 @@ export function registerNamingMenu(
 ) {
 	const directory = client.paseo.workspaces;
 	const buttons = new Map<string, PluginButtonRegistration>();
+	const pending = new Map<string, number>();
 	let stopped = false;
 	let release = () => {};
 	let updates: Map<string, boolean> | undefined;
@@ -31,12 +32,14 @@ export function registerNamingMenu(
 		}
 		if (current) return;
 
+		const label = pending.has(workspaceId) ? "命名中…" : "命名";
 		const button = client.addHeaderButton({
 			id: "name",
 			workspaceId,
 			button: {
-				title: "命名",
-				label: "命名",
+				title: label,
+				label,
+				disabled: pending.has(workspaceId),
 				icon: "Sparkles",
 				behavior: {
 					kind: "menu",
@@ -142,10 +145,33 @@ export function registerNamingMenu(
 		})
 		.catch(report);
 
-	return () => {
-		stopped = true;
-		release();
-		for (const button of buttons.values()) button.remove();
-		buttons.clear();
+	return {
+		showProgress(workspaceId: string) {
+			const count = pending.get(workspaceId) ?? 0;
+			pending.set(workspaceId, count + 1);
+			if (count === 0) {
+				buttons
+					.get(workspaceId)
+					?.update({ title: "命名中…", label: "命名中…", disabled: true });
+			}
+			return () => {
+				const remaining = pending.get(workspaceId) ?? 0;
+				if (remaining > 1) {
+					pending.set(workspaceId, remaining - 1);
+					return;
+				}
+				pending.delete(workspaceId);
+				buttons
+					.get(workspaceId)
+					?.update({ title: "命名", label: "命名", disabled: false });
+			};
+		},
+		remove() {
+			stopped = true;
+			release();
+			for (const button of buttons.values()) button.remove();
+			buttons.clear();
+			pending.clear();
+		},
 	};
 }
