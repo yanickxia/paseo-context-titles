@@ -4,7 +4,7 @@ Context Titles names Agent tabs from their own conversations and Workspace title
 
 Configure each scope under **Settings → Plugins → Context Titles → 命名设置**. Select a provider and model enabled on this host, then choose or edit a title template. Automatic naming starts disabled. If replacing an existing naming plugin, disable its matching automation before enabling Context Titles for that scope.
 
-Run **手动命名当前 Tab** or **手动命名当前 Workspace** from Command Center to generate and apply a title on demand using that scope's settings. Manual actions work during cooldown and with automation off. They can update a protected title once.
+Use the workspace header’s **命名** menu to generate a title for the current Agent tab or workspace. Both actions use their respective scope’s settings and also appear in Command Center. Manual actions work during cooldown and with automation off. They can update a protected title once.
 
 The first meaningful completed turn can trigger an evaluation. Later Tab evaluations require at least 3 new meaningful turns and a 15-minute cooldown by default. Workspace evaluations require at least 4 new meaningful turns or a new contributing Tab and a 45-minute cooldown. When the turn threshold is reached during cooldown, Context Titles waits until the cooldown ends. The model keeps the current title when it still describes the work. The Workspace uses original goals and recent excerpts from up to 16 active Agent tabs, with a shared context budget. Background agents and archived tabs are excluded from that input.
 

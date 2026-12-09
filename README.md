@@ -16,10 +16,10 @@ Open **Settings → Plugins → Context Titles → 命名设置**. Choose a prov
 
 ## Name on demand
 
-Open Command Center with **⌘K** on macOS or **Ctrl+K** on Windows and Linux. Search for **Context Titles**.
+Open **✨ 命名** in the workspace header. On compact screens, look for **命名** in the workspace’s **⋯** menu. The same commands are also available by searching for **Context Titles** in Command Center.
 
-- **手动命名当前 Tab** generates a title from the focused Agent tab's conversation.
-- **手动命名当前 Workspace** generates a title from the Agent tabs in the current workspace.
+- **命名当前 Tab** generates a title from the focused Agent tab's conversation.
+- **命名当前 Workspace** generates a title from the Agent tabs in the current workspace.
 
 The selected title is applied when generation completes. The two actions use the same provider, model, and template settings as automatic naming. They work with automatic naming off and can update a protected title once. An existing lock still applies to future automatic updates.
 

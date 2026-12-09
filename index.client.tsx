@@ -3,6 +3,7 @@ import type {
 	PluginCommandCapabilities,
 } from "@getpaseo/plugin/client";
 import { ManualNamingScreen } from "./client/manual";
+import { registerNamingMenu } from "./client/naming-menu";
 import { SettingsScreen } from "./client/settings";
 import { type ManualTarget, startManualNaming } from "./shared/manual";
 
@@ -60,7 +61,11 @@ export default function contribute(client: PluginClientContext) {
 				context,
 			),
 	});
+	const removeNamingMenu = registerNamingMenu(client, (target) =>
+		start(target, client),
+	);
 	return () => {
+		removeNamingMenu();
 		workspace();
 		tab();
 		screen();
