@@ -1,4 +1,5 @@
 import type { PluginServerContext } from "@getpaseo/plugin/server";
+import { getManualNaming, startManualNaming } from "./shared/manual";
 import { listModels, namingSettings } from "./shared/settings";
 import { listProviders } from "./server/model";
 import { createNaming } from "./server/naming";
@@ -13,6 +14,10 @@ export default function contribute(server: PluginServerContext) {
 	}
 
 	const naming = createNaming(readSettings);
+	server.handle(startManualNaming, (target, { paseo }) =>
+		naming.startManual(target, paseo),
+	);
+	server.handle(getManualNaming, ({ jobId }) => naming.manualStatus(jobId));
 	server.handle(listModels, ({ refresh }, { paseo }) =>
 		listProviders(paseo, refresh),
 	);

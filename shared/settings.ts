@@ -3,14 +3,14 @@ import { z } from "zod";
 
 export const profiles = {
 	tab: {
-		label: "Tab 自动命名",
+		label: "Tab 命名",
 		cooldown: 15,
 		turns: 3,
 		prompt:
 			"用简体中文写一个具体的任务标题。聚焦这个会话当前得到用户确认的目标，保留关键产品名、组件或编号。优先写清动作和对象。",
 	},
 	workspace: {
-		label: "Workspace 自动命名",
+		label: "Workspace 命名",
 		cooldown: 45,
 		turns: 4,
 		prompt:

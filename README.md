@@ -1,6 +1,6 @@
 # Context Titles for Paseo
 
-Context Titles automatically names Agent tabs from their own conversations and names the workspace from the work across its tabs.
+Context Titles names Agent tabs from their own conversations and names the workspace from the work across its tabs. You can run either naming action automatically or on demand.
 
 ## Install
 
@@ -12,7 +12,16 @@ paseo plugin add github:yanickxia/paseo-context-titles
 
 You can also paste `github:yanickxia/paseo-context-titles` into the plugin source field in Paseo.
 
-Open **Settings → Plugins → Context Titles → 自动命名**. Choose a provider, model, and template for each scope you want to use. Enable that scope and save. The settings screen is in Simplified Chinese. Both scopes are off by default.
+Open **Settings → Plugins → Context Titles → 命名设置**. Choose a provider, model, and template for each scope you want to use. Turn on automatic naming for the scopes you want to run on future conversations. The settings screen is in Simplified Chinese. Both automatic switches are off by default.
+
+## Name on demand
+
+Open Command Center with **⌘K** on macOS or **Ctrl+K** on Windows and Linux. Search for **Context Titles**.
+
+- **手动命名当前 Tab** generates a title from the focused Agent tab's conversation.
+- **手动命名当前 Workspace** generates a title from the Agent tabs in the current workspace.
+
+The selected title is applied when generation completes. The two actions use the same provider, model, and template settings as automatic naming. They work with automatic naming off and can update a protected title once. An existing lock still applies to future automatic updates.
 
 ## When titles change
 
