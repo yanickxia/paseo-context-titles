@@ -1,5 +1,6 @@
 import type { PluginClientContext } from "@getpaseo/plugin/client";
 import { runManualNaming } from "./client/manual";
+import { messages } from "./client/messages";
 import { registerNamingMenu } from "./client/naming-menu";
 import { SettingsScreen } from "./client/settings";
 import type { ManualTarget } from "./shared/manual";
@@ -17,13 +18,13 @@ export default function contribute(client: PluginClientContext) {
 	const menu = registerNamingMenu(client, start);
 	const settings = client.addSettingsScreen({
 		id: "naming",
-		title: "命名设置",
+		title: messages.message("settings"),
 		icon: "Sparkles",
 		Component: SettingsScreen,
 	});
 	const tab = client.addCommandCenterItem({
 		id: "name-tab",
-		title: "Context Titles · 手动命名当前 Tab",
+		title: messages.message("commandTab"),
 		icon: "Sparkles",
 		keywords: ["rename tab", "retitle", "重命名", "会话标题"],
 		context: "agent",
@@ -36,7 +37,7 @@ export default function contribute(client: PluginClientContext) {
 	});
 	const workspace = client.addCommandCenterItem({
 		id: "name-workspace",
-		title: "Context Titles · 手动命名当前 Workspace",
+		title: messages.message("commandWorkspace"),
 		icon: "Sparkles",
 		keywords: ["rename workspace", "retitle", "重命名", "工作区标题"],
 		context: "workspace",

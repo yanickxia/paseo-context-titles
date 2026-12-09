@@ -1,8 +1,10 @@
 import type {
 	PluginButtonRegistration,
 	PluginClientContext,
+	PluginText,
 } from "@getpaseo/plugin/client";
 import type { ManualTarget } from "../shared/manual";
+import { messages } from "./messages";
 
 type Directory = PluginClientContext["paseo"]["workspaces"];
 type Page = Awaited<ReturnType<Directory["list"]>>;
@@ -17,7 +19,7 @@ export function registerNamingMenu(
 	start: (target: ManualTarget) => Promise<void>,
 ) {
 	const directory = client.paseo.workspaces;
-	const buttons = new Map<string, PluginButtonRegistration>();
+	const buttons = new Map<string, PluginButtonRegistration<PluginText>>();
 	const pending = new Map<string, number>();
 	let stopped = false;
 	let release = () => {};
@@ -32,7 +34,9 @@ export function registerNamingMenu(
 		}
 		if (current) return;
 
-		const label = pending.has(workspaceId) ? "命名中…" : "命名";
+		const label = messages.message(
+			pending.has(workspaceId) ? "naming" : "name",
+		);
 		const button = client.addHeaderButton({
 			id: "name",
 			workspaceId,
@@ -47,7 +51,7 @@ export function registerNamingMenu(
 						{
 							kind: "item",
 							id: "name-tab",
-							title: "命名当前 Tab",
+							title: messages.message("nameTab"),
 							icon: "MessageSquare",
 							behavior: {
 								kind: "action",
@@ -62,7 +66,7 @@ export function registerNamingMenu(
 										typeof agentId !== "string" ||
 										!agentId
 									) {
-										throw new Error("请先选中一个 Agent Tab。");
+										throw new Error(client.i18n.t(messages, "selectTab"));
 									}
 									return start({ scope: "tab", workspaceId, agentId });
 								},
@@ -71,7 +75,7 @@ export function registerNamingMenu(
 						{
 							kind: "item",
 							id: "name-workspace",
-							title: "命名当前 Workspace",
+							title: messages.message("nameWorkspace"),
 							icon: "LayoutGrid",
 							behavior: {
 								kind: "action",
@@ -150,9 +154,11 @@ export function registerNamingMenu(
 			const count = pending.get(workspaceId) ?? 0;
 			pending.set(workspaceId, count + 1);
 			if (count === 0) {
-				buttons
-					.get(workspaceId)
-					?.update({ title: "命名中…", label: "命名中…", disabled: true });
+				buttons.get(workspaceId)?.update({
+					title: messages.message("naming"),
+					label: messages.message("naming"),
+					disabled: true,
+				});
 			}
 			return () => {
 				const remaining = pending.get(workspaceId) ?? 0;
@@ -161,9 +167,11 @@ export function registerNamingMenu(
 					return;
 				}
 				pending.delete(workspaceId);
-				buttons
-					.get(workspaceId)
-					?.update({ title: "命名", label: "命名", disabled: false });
+				buttons.get(workspaceId)?.update({
+					title: messages.message("name"),
+					label: messages.message("name"),
+					disabled: false,
+				});
 			};
 		},
 		remove() {

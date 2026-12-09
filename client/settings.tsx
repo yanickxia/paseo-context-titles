@@ -2,6 +2,7 @@ import {
 	type PluginSurfaceProps,
 	useRpc,
 	useSettings,
+	useTranslation,
 } from "@getpaseo/plugin/client";
 import {
 	SettingsAction,
@@ -26,6 +27,7 @@ import {
 	settingsSchema,
 	withTitleFormat,
 } from "../shared/settings";
+import { messages } from "./messages";
 
 const englishPrompts: Record<Scope, string> = {
 	tab: withTitleFormat(
@@ -37,21 +39,24 @@ const englishPrompts: Record<Scope, string> = {
 };
 
 export function SettingsScreen({ theme }: PluginSurfaceProps) {
+	const { t } = useTranslation(messages);
 	const state = useSettings(namingSettings);
 	const [saved, setSaved] = useState(false);
 	if (state.status === "loading") {
 		return (
-			<Text style={{ color: theme.colors.foregroundMuted }}>正在加载设置…</Text>
+			<Text style={{ color: theme.colors.foregroundMuted }}>
+				{t("loadingSettings")}
+			</Text>
 		);
 	}
 	if (state.status !== "ready") {
 		return (
-			<SettingsSection title="命名设置">
+			<SettingsSection title={t("settings")}>
 				<SettingsCard>
 					<SettingsAction
-						label="读取设置失败"
+						label={t("settingsFailed")}
 						error={state.error}
-						actionLabel="重试"
+						actionLabel={t("retry")}
 						onPress={() => void state.reload()}
 					/>
 				</SettingsCard>
@@ -103,6 +108,7 @@ function Editor({
 	saved: boolean;
 	save(values: Settings): Promise<void>;
 }) {
+	const { t } = useTranslation(messages);
 	const [draft, setDraft] = useState<Draft>({
 		...values,
 		tab: toDraft(values.tab),
@@ -142,11 +148,15 @@ function Editor({
 						const [scope, field] = issue.path;
 						if (scope !== "tab" && scope !== "workspace") return issue.message;
 						if (field === "cooldownMinutes")
-							return `${profiles[scope].label}的冷却时间需要是 1–1440 分钟。`;
+							return t("cooldownError", { scope: t(scope) });
 						if (field === "minTurns")
-							return `${profiles[scope].label}的新增轮数需要是 1–30。`;
+							return t("turnsError", { scope: t(scope) });
 						if (field === "prompt")
-							return `${profiles[scope].label}的模板需要有 1–${maxPromptLength} 个字符。`;
+							return t("promptError", {
+								scope: t(scope),
+								max: maxPromptLength,
+							});
+						if (field === "model") return t("modelError", { scope: t(scope) });
 						return issue.message;
 					})
 					.join("\n"),
@@ -161,17 +171,17 @@ function Editor({
 	return (
 		<View style={{ gap: 20 }}>
 			{(providerQuery.isPending || loadError) && (
-				<SettingsSection title="主机模型">
+				<SettingsSection title={t("hostModels")}>
 					<SettingsCard>
 						{loadError ? (
 							<SettingsAction
-								label="加载模型失败"
+								label={t("modelsFailed")}
 								error={loadError}
-								actionLabel="重试"
+								actionLabel={t("retry")}
 								onPress={() => void providerQuery.refetch()}
 							/>
 						) : (
-							<SettingsRow label="正在读取已启用的 Provider 和模型…" />
+							<SettingsRow label={t("loadingModels")} />
 						)}
 					</SettingsCard>
 				</SettingsSection>
@@ -190,19 +200,19 @@ function Editor({
 				providers={providers}
 				onChange={(workspace) => update({ workspace })}
 			/>
-			<SettingsSection title="已有标题">
+			<SettingsSection title={t("existing")}>
 				<SettingsCard>
 					<SettingsSwitch
-						label="允许更新已有标题"
-						hint="开启后，已有标题也可在首次评估时更新。插件开始管理后，手动改名会锁定该标题。"
+						label={t("replace")}
+						hint={t("replaceHint")}
 						value={draft.replaceExisting}
 						onValueChange={(replaceExisting) => update({ replaceExisting })}
 					/>
 					<SettingsAction
-						label={saved && !dirty ? "设置已保存" : "保存命名设置"}
-						hint="应用到当前主机。命名模型会收到对话文字摘录。"
+						label={t(saved && !dirty ? "saved" : "saveSettings")}
+						hint={t("saveHint")}
 						error={issues || error}
-						actionLabel={saving ? "保存中…" : "保存"}
+						actionLabel={t(saving ? "saving" : "save")}
 						disabled={saving}
 						onPress={() => void submit()}
 					/>
@@ -216,10 +226,11 @@ function options<T extends { id: string; label: string }>(
 	available: T[],
 	value: string,
 	empty: string,
+	unavailable: string,
 ) {
 	const list = available.map(({ id, label }) => ({ value: id, label }));
 	const missing = value && !available.some((item) => item.id === value);
-	if (missing) list.unshift({ value, label: `${value}（当前不可用）` });
+	if (missing) list.unshift({ value, label: unavailable });
 	return [{ label: empty, value: "" }, ...list];
 }
 
@@ -236,6 +247,7 @@ function ProfileForm({
 	theme: Theme;
 	onChange(values: DraftProfile): void;
 }) {
+	const { t } = useTranslation(messages);
 	const provider = providers.find((entry) => entry.id === profile.provider);
 	const models = provider?.models ?? [];
 	const model = models.find((entry) => entry.id === profile.model);
@@ -246,30 +258,34 @@ function ProfileForm({
 	let preset = "custom";
 	if (!customTemplate && profile.prompt === defaults.prompt) preset = "zh";
 	if (!customTemplate && profile.prompt === english) preset = "en";
-	const description =
-		scope === "tab"
-			? "使用当前 Agent 的对话。"
-			: "汇总同一工作区最近活动的最多 16 个 Agent Tab。";
-	const thresholdHint =
-		scope === "tab"
-			? "冷却结束后，累计这么多轮实质对话才重新评估。"
-			: "累计这么多轮实质对话，或有新 Tab 贡献内容时，可以在冷却结束后重新评估。";
+	const label = t(scope);
+	const description = t(
+		scope === "tab" ? "tabDescription" : "workspaceDescription",
+	);
+	const thresholdHint = t(
+		scope === "tab" ? "tabThreshold" : "workspaceThreshold",
+	);
 	const patch = (change: Partial<DraftProfile>) =>
 		onChange({ ...profile, ...change });
 
 	return (
-		<SettingsSection title={defaults.label}>
+		<SettingsSection title={label}>
 			<SettingsCard>
 				<SettingsSwitch
-					label="启用自动命名"
+					label={t("auto")}
 					hint={description}
 					value={profile.enabled}
 					onValueChange={(enabled) => patch({ enabled })}
 				/>
 				<SettingsSelect
-					label="Agent Provider"
+					label={t("provider")}
 					value={profile.provider}
-					options={options(providers, profile.provider, "请选择服务")}
+					options={options(
+						providers,
+						profile.provider,
+						t("pickProvider"),
+						t("unavailable", { value: profile.provider }),
+					)}
 					onValueChange={(id) => {
 						const available =
 							providers.find((entry) => entry.id === id)?.models ?? [];
@@ -283,26 +299,36 @@ function ProfileForm({
 					}}
 				/>
 				<SettingsSelect
-					label="模型"
+					label={t("model")}
 					value={profile.model}
-					options={options(models, profile.model, "请选择模型")}
+					options={options(
+						models,
+						profile.model,
+						t("pickModel"),
+						t("unavailable", { value: profile.model }),
+					)}
 					onValueChange={(id) => patch({ model: id, thinkingOptionId: "" })}
 				/>
 				{(thinking.length > 0 || profile.thinkingOptionId) && (
 					<SettingsSelect
-						label="推理强度"
+						label={t("thinking")}
 						value={profile.thinkingOptionId}
-						options={options(thinking, profile.thinkingOptionId, "模型默认")}
+						options={options(
+							thinking,
+							profile.thinkingOptionId,
+							t("defaultModel"),
+							t("unavailable", { value: profile.thinkingOptionId }),
+						)}
 						onValueChange={(thinkingOptionId) => patch({ thinkingOptionId })}
 					/>
 				)}
 				<SettingsSelect
-					label="标题模板"
+					label={t("template")}
 					value={preset}
 					options={[
-						{ label: "简体中文", value: "zh" },
+						{ label: t("chinese"), value: "zh" },
 						{ label: "English", value: "en" },
-						{ label: "自定义", value: "custom" },
+						{ label: t("custom"), value: "custom" },
 					]}
 					onValueChange={(id) => {
 						setCustomTemplate(id === "custom");
@@ -312,10 +338,13 @@ function ProfileForm({
 				/>
 				<View style={{ paddingHorizontal: 16, paddingVertical: 12, gap: 8 }}>
 					<Text style={{ color: theme.colors.foreground, fontSize: 14 }}>
-						模板内容
+						{t("templateContent")}
 					</Text>
 					<TextInput
-						accessibilityLabel={`${defaults.label}模板内容`}
+						accessibilityLabel={t("field", {
+							scope: label,
+							label: t("templateContent"),
+						})}
 						multiline
 						value={profile.prompt}
 						maxLength={maxPromptLength}
@@ -338,20 +367,17 @@ function ProfileForm({
 						}}
 					/>
 				</View>
-				<SettingsRow
-					label="冷却时间（分钟）"
-					hint="首次命名以后，两次评估之间的最短时间。"
-				>
+				<SettingsRow label={t("cooldown")} hint={t("cooldownHint")}>
 					<NumberInput
-						label={`${defaults.label}冷却时间`}
+						label={t("field", { scope: label, label: t("cooldown") })}
 						value={profile.cooldownMinutes}
 						onChange={(cooldownMinutes) => patch({ cooldownMinutes })}
 						theme={theme}
 					/>
 				</SettingsRow>
-				<SettingsRow label="新增实质轮数" hint={thresholdHint}>
+				<SettingsRow label={t("turns")} hint={thresholdHint}>
 					<NumberInput
-						label={`${defaults.label}新增实质轮数`}
+						label={t("field", { scope: label, label: t("turns") })}
 						value={profile.minTurns}
 						onChange={(minTurns) => patch({ minTurns })}
 						theme={theme}

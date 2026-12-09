@@ -3,5 +3,11 @@
 	"name": "Context Titles",
 	"description": "Automatically name Agent tabs and summarize their shared goal in the Workspace title.",
 	"icon": "assets/icon.png",
+	"media": ["assets/naming-menu.png"],
+	"translations": {
+		"zh-CN": {
+			"description": "根据单个 Agent 的对话命名标签页，并汇总多个标签页为工作区取名。"
+		}
+	},
 	"requirements": { "paseo": ">=0.19.3" }
 }
