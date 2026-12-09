@@ -30,7 +30,7 @@ The selected title is applied when generation completes. The two actions use the
 - A workspace waits for four new meaningful turns or a newly contributing tab, and a 45-minute cooldown by default. It reads the original goals and recent excerpts from up to 16 active Agent tabs in that workspace.
 - The model can keep a title that still describes the work. Titles that existed before the first assessment are protected by default. Enable **允许更新已有标题** to let the plugin assess those titles. Once the plugin has assessed a title, an external rename locks that title.
 
-Tab and workspace settings are independent, including the provider, model, reasoning effort, template, cooldown, and turn threshold. The built-in title templates are available in Simplified Chinese and English, and both are editable.
+Tab and workspace settings are independent, including the provider, model, reasoning effort, template, cooldown, and turn threshold. The built-in title templates are available in Simplified Chinese and English, and both are editable. Every naming request ends with the same category format, such as `🐛 ｜修复｜侧栏标题显示`.
 
 ## Data
 

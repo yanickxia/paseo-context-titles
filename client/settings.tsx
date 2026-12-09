@@ -23,6 +23,7 @@ import {
 	type Scope,
 	type Settings,
 	settingsSchema,
+	titleFormat,
 } from "../shared/settings";
 
 const englishPrompts: Record<Scope, string> = {
@@ -305,7 +306,10 @@ function ProfileForm({
 						if (id === "en") patch({ prompt: english });
 					}}
 				/>
-				<SettingsRow label="模板内容" hint="可直接编辑预设模板。">
+				<SettingsRow
+					label="模板内容"
+					hint={`可直接编辑预设模板。生成时会附加以下规范。\n${titleFormat}`}
+				>
 					<TextInput
 						accessibilityLabel={`${defaults.label}模板内容`}
 						multiline

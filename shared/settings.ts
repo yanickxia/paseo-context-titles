@@ -1,6 +1,9 @@
 import { defineRpc, defineSettings } from "@getpaseo/plugin";
 import { z } from "zod";
 
+export const titleFormat = `统一规范要求：
+🧩功能 · 🎨设计 · 🐛修复 · ⚡优化 · 🚀发布 · 🧭探索 · 📝文档 · 🔎研究（格式：emoji ｜类型｜主题）`;
+
 export const profiles = {
 	tab: {
 		label: "Tab 命名",
