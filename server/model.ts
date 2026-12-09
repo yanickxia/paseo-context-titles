@@ -1,10 +1,5 @@
 import { execCommand } from "@getpaseo/plugin/server";
-import {
-	type Profile,
-	type Provider,
-	type Scope,
-	titleFormat,
-} from "../shared/settings";
+import type { Profile, Provider, Scope } from "../shared/settings";
 import type { PaseoApi } from "./paseo";
 import { parseDecision } from "./policy";
 import { paseoExecutable, paseoHome } from "./state";
@@ -92,7 +87,7 @@ export async function generateDecision(
 			currentTitle: title,
 			context: JSON.parse(context),
 		});
-		const prompt = `${instructions}\n\n标题模板：\n${profile.prompt}\n\n输入：\n${input}\n\n${titleFormat}`;
+		const prompt = `${instructions}\n\n输入：\n${input}\n\n标题模板：\n${profile.prompt}`;
 		const run = await helper.run(prompt, { timeoutMs: 90_000 });
 		if (run.status !== "idle" || !run.lastMessage)
 			throw new Error(`命名模型未完成（${run.status}）。`);

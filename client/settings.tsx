@@ -16,6 +16,7 @@ import { useState } from "react";
 import { Text, TextInput, View } from "react-native";
 import {
 	listModels,
+	maxPromptLength,
 	namingSettings,
 	type Profile,
 	profiles,
@@ -23,13 +24,16 @@ import {
 	type Scope,
 	type Settings,
 	settingsSchema,
-	titleFormat,
+	withTitleFormat,
 } from "../shared/settings";
 
 const englishPrompts: Record<Scope, string> = {
-	tab: "Write a concise English title for the current goal of this conversation. Name the action and the concrete subject. Preserve important product names and issue IDs.",
-	workspace:
+	tab: withTitleFormat(
+		"Write a concise English title for the current goal of this conversation. Name the action and the concrete subject. Preserve important product names and issue IDs.",
+	),
+	workspace: withTitleFormat(
 		"Write a concise English title for the common goal of the workspace. Consider all supplied tabs, their original goals and their recent work. Prefer the shared project or workstream where tasks differ.",
+	),
 };
 
 export function SettingsScreen({ theme }: PluginSurfaceProps) {
@@ -142,7 +146,7 @@ function Editor({
 						if (field === "minTurns")
 							return `${profiles[scope].label}的新增轮数需要是 1–30。`;
 						if (field === "prompt")
-							return `${profiles[scope].label}的模板需要有 1–4000 个字符。`;
+							return `${profiles[scope].label}的模板需要有 1–${maxPromptLength} 个字符。`;
 						return issue.message;
 					})
 					.join("\n"),
@@ -306,31 +310,34 @@ function ProfileForm({
 						if (id === "en") patch({ prompt: english });
 					}}
 				/>
-				<SettingsRow
-					label="模板内容"
-					hint={`可直接编辑预设模板。生成时会附加以下规范。\n${titleFormat}`}
-				>
+				<View style={{ paddingHorizontal: 16, paddingVertical: 12, gap: 8 }}>
+					<Text style={{ color: theme.colors.foreground, fontSize: 14 }}>
+						模板内容
+					</Text>
 					<TextInput
 						accessibilityLabel={`${defaults.label}模板内容`}
 						multiline
 						value={profile.prompt}
-						maxLength={4000}
+						maxLength={maxPromptLength}
 						onChangeText={(prompt) => {
 							setCustomTemplate(true);
 							patch({ prompt });
 						}}
 						style={{
 							width: "100%",
-							minHeight: 90,
+							minHeight: 148,
 							borderWidth: 1,
 							borderRadius: 8,
 							borderColor: theme.colors.border,
+							backgroundColor: theme.colors.surface0,
 							color: theme.colors.foreground,
-							padding: 10,
+							fontSize: 14,
+							lineHeight: 22,
+							padding: 12,
 							textAlignVertical: "top",
 						}}
 					/>
-				</SettingsRow>
+				</View>
 				<SettingsRow
 					label="冷却时间（分钟）"
 					hint="首次命名以后，两次评估之间的最短时间。"

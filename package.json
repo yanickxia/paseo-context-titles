@@ -1,7 +1,7 @@
 {
 	"name": "paseo-context-titles",
 	"private": true,
-	"version": "0.2.2",
+	"version": "0.2.3",
 	"files": [
 		"paseo-plugin.json",
 		"OVERVIEW.md",
@@ -12,7 +12,8 @@
 		"index.server.tsx",
 		"client/",
 		"server/",
-		"shared/"
+		"shared/",
+		"assets/"
 	],
 	"scripts": {
 		"typecheck": "tsc --noEmit",

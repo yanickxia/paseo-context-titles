@@ -3,7 +3,12 @@ import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
-import { settingsSchema } from "../shared/settings";
+import {
+	maxPromptLength,
+	namingSettings,
+	settingsSchema,
+	withTitleFormat,
+} from "../shared/settings";
 import {
 	evaluationTime,
 	emptyRecord,
@@ -105,4 +110,31 @@ test("retains stable titles and rejects unsuitable model output", () => {
 		parseDecision('{"action":"rename","title":"第一行\\n第二行"}'),
 	);
 	assert.throws(() => parseDecision('{"action":"rename","title":"   "}'));
+});
+
+test("moves the title format into existing editable templates once", async () => {
+	const longTemplate = "A".repeat(4000);
+	const alreadyFormatted = withTitleFormat(
+		"Summarize the work across all tabs.",
+	);
+	const migrated = await namingSettings.migrate?.(
+		{
+			tab: { prompt: longTemplate, provider: "codex", model: "chosen-model" },
+			workspace: { prompt: alreadyFormatted },
+			replaceExisting: true,
+		},
+		1,
+	);
+	const settings = settingsSchema.parse(migrated);
+	assert.equal(settings.tab.prompt, withTitleFormat(longTemplate));
+	assert.equal(settings.tab.prompt.length, maxPromptLength);
+	assert.equal(settings.workspace.prompt, alreadyFormatted);
+	assert.equal(settings.tab.model, "chosen-model");
+	assert.equal(settings.replaceExisting, true);
+
+	const edited = settingsSchema.parse({
+		...settings,
+		tab: { ...settings.tab, prompt: "Use an unprefixed title" },
+	});
+	assert.equal(edited.tab.prompt, "Use an unprefixed title");
 });
